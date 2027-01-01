@@ -1,0 +1,35 @@
+{
+  "project": "test-project",
+  "uid": "sampleUser",
+  "password": "test-only-password-123",
+  "key": "0123456789abcdef0123456789abcdef",
+  "value": {
+    "v": 1,
+    "kind": "note",
+    "deleted": false,
+    "data": {
+      "title": "Zażółć gęślą jaźń 📅",
+      "body": "Linia 1\nLinia 2",
+      "pinned": true
+    },
+    "refs": {}
+  },
+  "canonical": "{\"data\":{\"body\":\"Linia 1\\nLinia 2\",\"pinned\":true,\"title\":\"Zażółć gęślą jaźń 📅\"},\"deleted\":false,\"kind\":\"note\",\"refs\":{},\"v\":1}",
+  "digest": "78c8594ce0ebc0f90e2990e5e3c4d22be03278e4a9e05801da9ab9c39dff7cbf",
+  "nonce": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "cipher": "AAECAwQFBgcICQoLvVzxq6zbc9UvzItVo8U6IeAZ1jPazBKnH62xnAZrm7bWoIYxgHdalL95satUfhXQC4ZqaNTPkAiu9JTACPwx9HV8WMYvIFK4ys4b6MaOyE-9hTfwRHQq1PlYgdJfpYxyZF2ZS8P1gxPjRm6Wzqji-mpf1K_QzVGevxbJvbVSTtbP9DOH1O_M3RngOMEfX_H5yRlgyIf9H1sWgQ==",
+  "shift_id": "a46676c0f583872d730a707cb28dd58a1ebf0e458a9ea4c2d163c8f0ff19a369"
+}

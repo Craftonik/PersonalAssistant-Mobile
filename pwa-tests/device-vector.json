@@ -1,0 +1,14 @@
+{
+  "id": "1234567890abcdef1234567890abcdef",
+  "project": "personal-assistant-test",
+  "uid": "test-user",
+  "password": "test-device-password-only",
+  "payload": {
+    "v": 1,
+    "name": "Telefon testowy",
+    "platform": "iPhone",
+    "version": "0.5.0",
+    "last_seen": "2027-01-01T07:00:00.000Z"
+  },
+  "cipher": "AAECAwQFBgcICQoLghDBvMCBZWDoKjBpYj95trQEtxbrXB8kgTvhyGI6pEHyxdoqaf3D6s4jht7sxe5f2fTY9GlqqQ53E1mshF-dK89isZMr1l_IIKcTzOp38LAjBC9hW-Y9FSFrHXGSdgPqkOTHBINL2RqQPr3j2siGqY2LLUd8Af0R6yneZ5o="
+}

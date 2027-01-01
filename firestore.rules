@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Optional registry: isolated from the v1 organizer collection.
+    match /users/{uid}/devices/{deviceId} {
+      function ownDeviceAccount() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function validDevice() {
+        return deviceId.matches('^[0-9a-f]{32}$')
+          && request.resource.data.keys().hasOnly(['cipher', 'revoked'])
+          && request.resource.data.keys().hasAll(['cipher', 'revoked'])
+          && request.resource.data.cipher is string
+          && request.resource.data.cipher.size() <= 6000
+          && request.resource.data.revoked is bool;
+      }
+      allow get, list: if ownDeviceAccount();
+      allow create: if ownDeviceAccount() && validDevice()
+        && request.resource.data.revoked == false;
+      // A tombstone is irreversible. Only fresh explicit login can create a new ID.
+      allow update: if ownDeviceAccount() && validDevice()
+        && resource.data.revoked == false;
+      allow delete: if false;
+    }
+    match /users/{uid}/records/{recordId} {
+      function own() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function cipherRecord() {
+        return request.resource.data.keys().hasOnly(['cipher'])
+          && request.resource.data.cipher is string
+          && request.resource.data.cipher.size() <= 800100;
+      }
+      function validRecord() {
+        return (recordId == '_head'
+          && request.resource.data.keys().hasOnly(['nonce'])
+          && request.resource.data.nonce is string
+          && request.resource.data.nonce.size() == 32)
+          || ((recordId == '_key' || recordId.matches('^[0-9a-f]{32}$')
+          || recordId.matches('^[0-9a-f]{64}$')) && cipherRecord());
+      }
+      allow get, list: if own();
+      allow create: if own() && validRecord();
+      allow update: if own() && recordId != '_key' && validRecord();
+      allow delete: if false;
+    }
+  }
+}

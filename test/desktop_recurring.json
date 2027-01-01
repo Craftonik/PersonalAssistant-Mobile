@@ -1,0 +1,239 @@
+{
+  "at": "2028-03-30 10:00",
+  "before": {
+    "11111111111111111111111111111111": {
+      "v": 1,
+      "kind": "budget_plan",
+      "deleted": false,
+      "data": {
+        "title": "Internet",
+        "category": "Rachunek",
+        "amount": 89.99,
+        "body": "test",
+        "next": "2028-01-31 09:00",
+        "repeat": "Co miesiąc",
+        "anchor": 31,
+        "end": "2028-03-31",
+        "active": true,
+        "manual": true,
+        "alert": true,
+        "lead": 1440
+      },
+      "refs": {}
+    },
+    "22222222222222222222222222222222": {
+      "v": 1,
+      "kind": "budget_plan",
+      "deleted": false,
+      "data": {
+        "title": "Roczna opłata",
+        "category": "Subskrypcja",
+        "amount": 150.0,
+        "next": "2027-02-28 10:00",
+        "repeat": "Co rok",
+        "anchor": 29,
+        "end": "",
+        "active": true,
+        "manual": false,
+        "alert": false,
+        "lead": 0
+      },
+      "refs": {}
+    },
+    "33333333333333333333333333333333": {
+      "v": 1,
+      "kind": "budget_plan",
+      "deleted": false,
+      "data": {
+        "title": "Jutro",
+        "category": "Inne",
+        "amount": 2.0,
+        "next": "2028-03-30 12:00",
+        "repeat": "Codziennie",
+        "anchor": 30,
+        "end": "",
+        "active": true,
+        "manual": false,
+        "alert": false,
+        "lead": 0
+      },
+      "refs": {}
+    },
+    "44444444444444444444444444444444": {
+      "v": 1,
+      "kind": "budget_plan",
+      "deleted": false,
+      "data": {
+        "title": "Wstrzymana",
+        "category": "Rata",
+        "amount": 8.0,
+        "next": "2028-01-01 10:00",
+        "repeat": "Co tydzień",
+        "anchor": 1,
+        "end": "",
+        "active": false,
+        "manual": true,
+        "alert": true,
+        "lead": 5
+      },
+      "refs": {}
+    }
+  },
+  "writes": {
+    "11111111111111111111111111111111": {
+      "v": 1,
+      "kind": "budget_plan",
+      "deleted": false,
+      "data": {
+        "title": "Internet",
+        "category": "Rachunek",
+        "amount": 89.99,
+        "body": "test",
+        "next": "2028-04-30 09:00",
+        "repeat": "Co miesiąc",
+        "anchor": 31,
+        "end": "2028-03-31",
+        "active": false,
+        "manual": true,
+        "alert": true,
+        "lead": 1440
+      },
+      "refs": {}
+    },
+    "22222222222222222222222222222222": {
+      "v": 1,
+      "kind": "budget_plan",
+      "deleted": false,
+      "data": {
+        "title": "Roczna opłata",
+        "category": "Subskrypcja",
+        "amount": 150.0,
+        "next": "2029-02-28 10:00",
+        "repeat": "Co rok",
+        "anchor": 29,
+        "end": "",
+        "active": true,
+        "manual": false,
+        "alert": false,
+        "lead": 0
+      },
+      "refs": {}
+    },
+    "a2015b223d2ef6f136b4acf6dd8fc0ace3e06df3e0a4e871f079b4c0bb1cf5dd": {
+      "v": 1,
+      "kind": "payment",
+      "deleted": false,
+      "data": {
+        "title": "Roczna opłata",
+        "body": "",
+        "amount": 150.0,
+        "category": "Subskrypcja",
+        "flow": "Wydatek",
+        "date": "2027-02-28 10:00",
+        "status": "Opłacone",
+        "manual": false,
+        "alert": false,
+        "lead": 0,
+        "repeat": "Nie",
+        "occurrence": "2027-02-28 10:00",
+        "auto_booked": true
+      },
+      "refs": {
+        "plan_id": "22222222222222222222222222222222"
+      }
+    },
+    "66a2dea7d4325e002af6c740bf1b035cf874166981935151676371a142f9ab3a": {
+      "v": 1,
+      "kind": "payment",
+      "deleted": false,
+      "data": {
+        "title": "Roczna opłata",
+        "body": "",
+        "amount": 150.0,
+        "category": "Subskrypcja",
+        "flow": "Wydatek",
+        "date": "2028-02-29 10:00",
+        "status": "Opłacone",
+        "manual": false,
+        "alert": false,
+        "lead": 0,
+        "repeat": "Nie",
+        "occurrence": "2028-02-29 10:00",
+        "auto_booked": true
+      },
+      "refs": {
+        "plan_id": "22222222222222222222222222222222"
+      }
+    },
+    "943411d2aa2a5c439b66e7455c452ad95a7b17d855df457fca51a508bc737928": {
+      "v": 1,
+      "kind": "payment",
+      "deleted": false,
+      "data": {
+        "title": "Internet",
+        "body": "test",
+        "amount": 89.99,
+        "category": "Rachunek",
+        "flow": "Wydatek",
+        "date": "2028-01-31 09:00",
+        "status": "Do zapłaty",
+        "manual": true,
+        "alert": true,
+        "lead": 1440,
+        "repeat": "Nie",
+        "occurrence": "2028-01-31 09:00",
+        "auto_booked": false
+      },
+      "refs": {
+        "plan_id": "11111111111111111111111111111111"
+      }
+    },
+    "6ac1e50309c518cc6d1a21a537d918963fd270bfe74086732ec088db15e4a2d6": {
+      "v": 1,
+      "kind": "payment",
+      "deleted": false,
+      "data": {
+        "title": "Internet",
+        "body": "test",
+        "amount": 89.99,
+        "category": "Rachunek",
+        "flow": "Wydatek",
+        "date": "2028-02-29 09:00",
+        "status": "Do zapłaty",
+        "manual": true,
+        "alert": true,
+        "lead": 1440,
+        "repeat": "Nie",
+        "occurrence": "2028-02-29 09:00",
+        "auto_booked": false
+      },
+      "refs": {
+        "plan_id": "11111111111111111111111111111111"
+      }
+    },
+    "857debec2df5bb88b83664b90f67a31fe639664f286af6c79b1135d3d9851dee": {
+      "v": 1,
+      "kind": "payment",
+      "deleted": false,
+      "data": {
+        "title": "Internet",
+        "body": "test",
+        "amount": 89.99,
+        "category": "Rachunek",
+        "flow": "Wydatek",
+        "date": "2028-03-31 09:00",
+        "status": "Do zapłaty",
+        "manual": true,
+        "alert": true,
+        "lead": 1440,
+        "repeat": "Nie",
+        "occurrence": "2028-03-31 09:00",
+        "auto_booked": false
+      },
+      "refs": {
+        "plan_id": "11111111111111111111111111111111"
+      }
+    }
+  },
+  "created": 5
+}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f6fc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'self'; worker-src 'self'">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="app.css">
+<title>Personal Assistant</title>
+</head>
+<body>
+<header id="header"><div class="brand"><img src="assets/icon-192.png" alt=""><div><strong>Personal Assistant</strong><small id="connection">Lokalnie</small></div></div><button id="lock" class="icon" aria-label="Zablokuj" hidden>🔒</button></header>
+<main id="main" aria-live="polite"><p>Otwieranie asystenta…</p></main>
+<nav id="nav" aria-label="Nawigacja"><button data-page="home"><span>⌂</span>Pulpit</button><button data-page="modules"><span>▦</span>Moduły</button><button data-page="add" class="plus"><span>+</span>Dodaj</button><button data-page="search"><span>⌕</span>Szukaj</button><button data-page="settings"><span>⚙</span>Ustawienia</button></nav>
+<dialog id="dialog"><article id="dialog-content"></article></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.mjs"></script>
+</body></html>
