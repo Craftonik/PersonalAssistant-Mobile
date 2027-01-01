@@ -1,0 +1,33 @@
+name: Build iPhone IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Flutter
+        run: |
+          git clone --depth 1 --branch stable https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Build unsigned IPA
+        run: |
+          flutter --version
+          bash Przygotuj_iOS.sh --build
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: PersonalAssistant-iOS-unsigned
+          path: dist/PersonalAssistant.ipa
+          retention-days: 7
+          if-no-files-found: error
