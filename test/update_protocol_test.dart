@@ -3,7 +3,7 @@ import 'package:personal_assistant/update_protocol.dart';
 
 Map<String,dynamic> fixture({String tag='v0.4.0+5', String repo='example/assistant'}) => {
   'draft':false, 'prerelease':false, 'tag_name':tag, 'body':'Zmiany',
-  'assets':[{'name':apkAssetName,'state':'uploaded','size':2048,
+  'assets':[<String,dynamic>{'name':apkAssetName,'state':'uploaded','size':2048,
     'digest':'sha256:${List.filled(64,'a').join()}',
     'browser_download_url':'https://github.com/$repo/releases/download/$tag/$apkAssetName'}]
 };
