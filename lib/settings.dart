@@ -93,7 +93,7 @@ class _SecurityPageState extends State<SecurityPage>{
   }
   @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Zabezpieczenia')),body:ListView(padding:const EdgeInsets.all(18),children:[
     for(final e in {'none':'Brak zabezpieczeń','pin':'Kod PIN','bio':'Odcisk palca / Face ID + zapasowy PIN'}.entries)
-      Card(child:RadioListTile(value:e.key,groupValue:selected,title:Text(e.value),subtitle:e.key=='bio'?const Text('Telefon wybiera dostępną metodę biometryczną. PIN jest zawsze dostępny.'):null,onChanged:busy?null:(v)=>setState(()=>selected=v!))),
+      Card(child:RadioListTile<String>(value:e.key,groupValue:selected,title:Text(e.value),subtitle:e.key=='bio'?const Text('Telefon wybiera dostępną metodę biometryczną. PIN jest zawsze dostępny.'):null,onChanged:busy?null:(v)=>setState(()=>selected=v!))),
     const SizedBox(height:20),const Text('Automatyczna blokada po opuszczeniu aplikacji'),
     DropdownButton<int>(value:minutes,items:[for(final n in [0,1,5,15,30])DropdownMenuItem(value:n,child:Text(n==0?'Natychmiast':'Po $n min'))],onChanged:busy?null:(v)=>setState(()=>minutes=v!)),
     const SizedBox(height:15),FilledButton(onPressed:busy?null:save,child:const Text('Zapisz zabezpieczenia')),
