@@ -31,6 +31,23 @@ void main(){
     }
     expect(()=>AppRelease.parse(fixture(repo:'other/assistant'),'example/assistant',4),throwsFormatException);
   });
+  test('iOS selects a unique IPA and rejects APK, wrong URL and missing digest',(){
+    final data=fixture(tag:'v0.9.0+11');
+    final asset=(data['assets'] as List).first as Map<String,dynamic>;
+    expect(()=>AppRelease.parse(data,'example/assistant',10,assetName:ipaAssetName),throwsFormatException);
+    asset['name']=ipaAssetName;
+    asset['browser_download_url']='https://github.com/example/assistant/releases/download/v0.9.0+11/$ipaAssetName';
+    final release=AppRelease.parse(data,'example/assistant',10,assetName:ipaAssetName)!;
+    expect(release.filename.endsWith('.ipa'),true);
+    expect(release.code,11);
+    expect(AppRelease.parse(data,'example/assistant',11,assetName:ipaAssetName),isNull);
+    expect(()=>AppRelease.parse(data,'example/assistant',10),throwsFormatException);
+    asset['browser_download_url']='https://other.example/x.ipa';
+    expect(()=>AppRelease.parse(data,'example/assistant',10,assetName:ipaAssetName),throwsFormatException);
+    asset['browser_download_url']='https://github.com/example/assistant/releases/download/v0.9.0+11/$ipaAssetName';
+    asset.remove('digest');
+    expect(()=>AppRelease.parse(data,'example/assistant',10,assetName:ipaAssetName),throwsFormatException);
+  });
   test('repository and redirects use strict HTTPS allowlist',(){
     expect(normalizeRepository(' example/assistant '),'example/assistant');
     for(final r in ['https://github.com/example/assistant','example/..','../repo','a/b/c']){

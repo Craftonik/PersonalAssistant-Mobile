@@ -2,7 +2,7 @@ import 'dart:io';
 import 'protocol.dart';
 import 'sync.dart';
 
-const registryVersion='0.7.0';
+const registryVersion='0.8.0';
 const heartbeatInterval=Duration(minutes:5);
 String get platformLabel=>Platform.isIOS?'iPhone':Platform.isAndroid?'Android':'Flutter';
 String deviceKey(String id)=>'device-v1:$id';

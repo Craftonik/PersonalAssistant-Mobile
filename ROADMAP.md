@@ -19,8 +19,9 @@ Zatwierdzanie wydatków w samej aplikacji pozostaje świadomą czynnością uży
   dodatkowe widżety Android i podglądy w aplikacji.
 - 0.7: poczta wychodząca przez TLS, DW/UDW, odpowiedzi, przekazywanie tekstu,
   załączniki i ustawienia dostawcy; PWA z systemowym klientem poczty.
-- Następne: usprawnienia kalendarza i organizera — widok tygodnia,
-  wyszukiwanie i filtrowanie, dostępność oraz przygotowanie scenariuszy testowych.
+- 0.8: natywny kalendarz dzień/tydzień/miesiąc, wyszukiwanie i filtrowanie,
+  sprawdzanie wydań IPA. PWA pozostaje w wersji 0.7.
+- Następne: testy na iPhone, dalsze usprawnienia organizera i dostępności.
   OAuth wymaga konfiguracji klientów u dostawców; obecnie oficjalne strony.
 - Przed wydaniem instalatora: kompilacja Flutter/Gradle na Androidzie,
   uruchomienie testów Dart, test telefonu i testy na wspólnym Firebase.

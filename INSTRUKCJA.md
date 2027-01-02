@@ -1,6 +1,6 @@
-# Personal Assistant Mobile 0.7.0 — wersja źródłowa do testów
+# Personal Assistant Mobile 0.8.0 — wersja źródłowa do testów
 
-01.01.2027 • Android / iOS (źródła), PWA, polski interfejs. Projekt Flutter/Dart, lokalna baza SQLite.
+02.01.2027 • Android / iOS (źródła), PWA, polski interfejs. Projekt Flutter/Dart, lokalna baza SQLite.
 Wydanie **przedpremierowe**. Pakiet zawiera kod źródłowy, zasoby Androida, testy
 protokołu i skrypty do utworzenia APK na Twoim komputerze. Nie zawiera
 skompilowanego APK. Nie instaluj nic teraz; zachowaj ZIP do czasu, kiedy
@@ -12,6 +12,9 @@ na Windows oraz GitHub Pages są opisane w iPHONE_PWA.md. Nie ma jeszcze
 skompilowanego pliku IPA; przygotowano skrypt i workflow budowania.
 
 ## Aktualizacje
+Na iPhone konfigurację GitHub Releases i aktualizację przez AltStore opisano
+w AKTUALIZACJA_IPA_0.8.0.md. PWA pozostaje bez zmian.
+
 Nowe centrum aktualizacji Android jest w Ustawieniach. Zanim zainstalujesz
 pierwszą wydawaną wersję, przeczytaj AKTUALIZACJE.md — jednorazowa konfiguracja
 własnego klucza podpisywania i bezpłatnego repozytorium GitHub Releases. Skrypt
@@ -40,7 +43,7 @@ Buduj_Wydanie.bat tworzy podpisane wydanie; Buduj_APK.bat nadal tworzy debug.
    zbuduje testowe APK. Pierwsze budowanie wymaga internetu i może potrwać.
    Jeżeli którykolwiek krok zwróci błąd, skrypt nie zgłosi gotowego APK.
 6. Po poprawnej budowie plik znajdziesz w:
-   `dist\PersonalAssistant_0.7.0_test.apk`.
+   `dist\PersonalAssistant_0.8.0_test.apk`.
 7. Prześlij ten plik na swój telefon i zainstaluj go. Android może wymagać
    zezwolenia aplikacji otwierającej plik na instalowanie z tego źródła.
    Zezwalaj tylko na instalację przygotowanego przez siebie pliku.

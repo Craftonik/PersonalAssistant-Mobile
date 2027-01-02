@@ -13,8 +13,8 @@ import 'update_protocol.dart';
 class UpdateService extends ChangeNotifier {
   final Store store;
   UpdateService(this.store);
-  String repository = '', version = '0.7.0', status = 'Nie skonfigurowano źródła.';
-  int installedCode = 9;
+  String repository = '', version = '0.8.0', status = 'Nie skonfigurowano źródła.';
+  int installedCode = 10;
   bool automatic = true, wifiOnly = true, backup = true, checking = false, downloading = false;
   bool installing = false, ready = false, _disposed = false, _cancelled = false;
   int ignored = 0;
@@ -25,6 +25,9 @@ class UpdateService extends ChangeNotifier {
   bool get busy => checking || downloading || installing;
   bool get available => release != null && release!.code > ignored;
   bool get supported => Platform.isAndroid;
+  bool get ios => Platform.isIOS;
+  bool get canCheck => supported || ios;
+  String get assetName => ios ? ipaAssetName : apkAssetName;
   void _changed() { if (!_disposed) notifyListeners(); }
 
   Future<void> load() async {
@@ -35,19 +38,23 @@ class UpdateService extends ChangeNotifier {
     ignored = await store.pref('update_ignored', 0);
     lastCheck = DateTime.tryParse(await store.pref('update_checked', ''));
     status = repository.isEmpty ? 'Nie skonfigurowano źródła.' : 'Sprawdź dostępność aktualizacji.';
-    if (!supported) return;
+    if (!canCheck) return;
     try {
-      final info = await channel.invokeMapMethod<String, dynamic>('updateInfo');
-      if (info == null) throw StateError('Brak informacji o wersji.');
-      version = info['version'] as String; installedCode = info['code'] as int;
+      if (supported) {
+        final info = await channel.invokeMapMethod<String, dynamic>('updateInfo');
+        if (info == null) throw StateError('Brak informacji o wersji.');
+        version = info['version'] as String; installedCode = info['code'] as int;
+      }
       final cached = await store.pref('update_last_release');
       if (cached != null && repository.isNotEmpty) {
         try {
-          release = AppRelease.parse(cached, repository, installedCode);
+          release = AppRelease.parse(cached, repository, installedCode, assetName: assetName);
           final latest = release;
           if (latest != null) {
-            final file = await _file(latest);
-            ready = await file.exists() && await file.length() == latest.bytes;
+            if (supported) {
+              final file = await _file(latest);
+              ready = await file.exists() && await file.length() == latest.bytes;
+            }
             status = latest.code <= ignored ? 'Pominięto tę wersję.' : 'Dostępna aktualizacja (ostatnie sprawdzenie).';
           } else {
             status = 'Masz aktualną wersję według ostatniego sprawdzenia.';
@@ -110,16 +117,18 @@ class UpdateService extends ChangeNotifier {
   }
 
   Future<void> check({bool manual = false, bool notify = false}) async {
-    if (!supported || busy || repository.isEmpty || (!manual && !automatic)) return;
+    if (!canCheck || busy || repository.isEmpty || (!manual && !automatic)) return;
     final now = DateTime.now();
     if (!manual && lastCheck != null && !now.isBefore(lastCheck!) && now.difference(lastCheck!) < const Duration(hours: 24)) return;
     checking = true; status = 'Sprawdzanie…'; _changed();
     final client = _newClient(); _client = client;
     try {
       lastCheck = now; await store.setPref('update_checked', now.toIso8601String());
-      final info = await channel.invokeMapMethod<String, dynamic>('updateInfo');
-      if (info == null) throw StateError('Brak informacji o wersji.');
-      version = info['version'] as String; installedCode = info['code'] as int;
+      if (supported) {
+        final info = await channel.invokeMapMethod<String, dynamic>('updateInfo');
+        if (info == null) throw StateError('Brak informacji o wersji.');
+        version = info['version'] as String; installedCode = info['code'] as int;
+      }
       final response = await _request(client, Uri.https('api.github.com', '/repos/$repository/releases/latest'), {'api.github.com'}, api: true);
       if (response.statusCode == 404) throw const FormatException('Nie znaleziono publicznego stabilnego wydania. Sprawdź repozytorium.');
       if (response.statusCode == 403 || response.statusCode == 429) throw const FormatException('Limit zapytań GitHub. Spróbuj później.');
@@ -130,15 +139,17 @@ class UpdateService extends ChangeNotifier {
         body.addAll(chunk);
       }
       final raw = jsonDecode(utf8.decode(body));
-      release = AppRelease.parse(raw, repository, installedCode);
+      release = AppRelease.parse(raw, repository, installedCode, assetName: assetName);
       await store.setPref('update_last_release', raw);
       ready = false; progress = 0;
       final latest = release;
       if (latest != null) {
-        final file = await _file(latest);
-        ready = await file.exists() && await file.length() == latest.bytes;
+        if (supported) {
+          final file = await _file(latest);
+          ready = await file.exists() && await file.length() == latest.bytes;
+        }
         status = latest.code <= ignored ? 'Pominięto tę wersję.' : 'Dostępna aktualizacja';
-        if (notify && latest.code > ignored && await store.pref('update_notified', 0) != latest.code) {
+        if (supported && notify && latest.code > ignored && await store.pref('update_notified', 0) != latest.code) {
           try {
             if (await channel.invokeMethod<bool>('updateNotice', {'version': latest.version}) == true) {
               await store.setPref('update_notified', latest.code);
@@ -148,7 +159,7 @@ class UpdateService extends ChangeNotifier {
       } else {
         status = 'Masz aktualną wersję.';
       }
-    } on FormatException catch (e) { status = e.message; }
+    } on FormatException catch (e) { if (ios) { release = null; ready = false; try { await store.setPref('update_last_release', null); } catch (_) {} } status = e.message; }
     catch (_) { status = 'Nie udało się sprawdzić aktualizacji. Spróbuj ponownie po połączeniu z internetem.'; }
     finally { client.close(force: true); _client = null; checking = false; _changed(); }
   }

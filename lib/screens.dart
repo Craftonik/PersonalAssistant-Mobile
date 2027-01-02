@@ -14,6 +14,8 @@ import 'update_screen.dart';
 import 'mail_screen.dart';
 import 'ai_screen.dart';
 import 'widget_settings.dart';
+import 'calendar_screen.dart';
+import 'organizer_query.dart';
 
 void message(BuildContext c,String text){if(c.mounted)ScaffoldMessenger.of(c).showSnackBar(SnackBar(content:Text(text)));}
 Future<bool> confirm(BuildContext c,String title,String body) async=>await showDialog<bool>(context:c,builder:(ctx)=>AlertDialog(title:Text(title),content:Text(body),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Anuluj')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Potwierdź'))]))??false;
@@ -112,18 +114,65 @@ class SearchPage extends StatefulWidget{
   @override State<SearchPage> createState()=>_SearchPageState();
 }
 class _SearchPageState extends State<SearchPage>{
-  String query='',filter='all';
+  final query=TextEditingController();
+  String filter='all',status='all',sort='title';
+  DateFilter dates=DateFilter.any;
+  bool favoriteOnly=false,expanded=false;
+  @override void dispose(){query.dispose();super.dispose();}
   @override Widget build(BuildContext c){
-    final m=widget.model;
-    final scans=m.enabled.contains('scan')&&(filter=='all'||filter=='scan')&&query.trim().isNotEmpty?m.scans.where((s)=>s.data.values.any((v)=>v.toString().toLowerCase().contains(query.trim().toLowerCase()))).toList():<ScanDocument>[];
-    final results=m.visible.where((e)=>(filter=='all'||e.kind==filter)&&(query.trim().isNotEmpty&&e.data.values.any((v)=>v.toString().toLowerCase().contains(query.trim().toLowerCase())))).toList();
-    return Column(children:[
-      Padding(padding:const EdgeInsets.all(16),child:Column(children:[
-        TextField(decoration:const InputDecoration(hintText:'Szukaj we wpisach',prefixIcon:Icon(Icons.search)),onChanged:(v)=>setState(()=>query=v)),
-        const SizedBox(height:10),
-        DropdownButtonFormField<String>(value:filter,items:[const DropdownMenuItem(value:'all',child:Text('Wszystkie aktywne moduły')),for(final mod in modules.where((v)=>m.enabled.contains(v.kind)&&(fields.containsKey(v.kind)||v.kind=='scan')))DropdownMenuItem(value:mod.kind,child:Text(mod.title)),if(filter!='all'&&!m.enabled.contains(filter))DropdownMenuItem(value:filter,child:const Text('Ukryty moduł'))],onChanged:(v)=>setState(()=>filter=v??'all'))
-      ])),
-      Expanded(child:query.isEmpty?const Center(child:Text('Wpisz szukaną frazę.')):results.isEmpty&&scans.isEmpty?const Center(child:Text('Brak wyników.')):ListView(children:[for(final e in results)EntryTile(model:m,entry:e),for(final scan in scans)ScanTile(model:m,scan:scan)]))
+    final m=widget.model,now=DateTime.now();
+    final currentFilter=m.enabled.contains(filter)?filter:'all';
+    final active=query.text.trim().isNotEmpty||currentFilter!='all'||status!='all'||dates!=DateFilter.any||favoriteOnly;
+    bool matches(Json d)=>organizerMatches(d,query.text,privacy:m.privacy)&&matchesDateFilter(entryDate(d),dates,now);
+    bool statusMatches(Entry e)=>status=='all'||(status=='done'?completedStatuses:openStatuses).contains(e.data['status']);
+    final results=active?m.visible.where((e)=>(currentFilter=='all'||e.kind==currentFilter)&&(!favoriteOnly||m.favorites.contains(e.id))&&statusMatches(e)&&matches(e.data)).toList():<Entry>[];
+    final scans=active&&m.enabled.contains('scan')&&(currentFilter=='all'||currentFilter=='scan')&&!favoriteOnly&&status=='all'?m.scans.where((s)=>matches(s.data)).toList():<ScanDocument>[];
+    int compare(String a,Json ad,String b,Json bd){
+      if(sort=='date'){
+        final x=entryDate(ad),y=entryDate(bd);
+        if(x==null&&y!=null)return 1;
+        if(x!=null&&y==null)return -1;
+        if(x!=null&&y!=null){final order=x.compareTo(y);if(order!=0)return order;}
+      }
+      return normalizeSearch(a).compareTo(normalizeSearch(b));
+    }
+    // A single sorted collection keeps scans and ordinary entries in the same order.
+    final items=<({String title,Json data,Widget tile})>[
+      for(final e in results)(title:e.title,data:e.data,tile:EntryTile(model:m,entry:e)),
+      for(final scan in scans)(title:scan.title,data:scan.data,tile:ScanTile(model:m,scan:scan)),
+    ]..sort((a,b)=>compare(a.title,a.data,b.title,b.data));
+    void reset(){setState((){query.clear();filter='all';status='all';dates=DateFilter.any;favoriteOnly=false;sort='title';});}
+    return ListView(padding:const EdgeInsets.fromLTRB(16,12,16,24),children:[
+      TextField(controller:query,decoration:InputDecoration(hintText:'Szukaj we wpisach',prefixIcon:const Icon(Icons.search),suffixIcon:query.text.isEmpty?null:IconButton(tooltip:'Wyczyść',onPressed:()=>setState(query.clear),icon:const Icon(Icons.clear))),onChanged:(_)=>setState((){})),
+      const SizedBox(height:10),
+      DropdownButtonFormField<String>(value:currentFilter,isExpanded:true,decoration:const InputDecoration(labelText:'Moduł'),items:[
+        const DropdownMenuItem(value:'all',child:Text('Wszystkie aktywne moduły')),
+        for(final mod in modules.where((v)=>m.enabled.contains(v.kind)&&(fields.containsKey(v.kind)||v.kind=='scan')))DropdownMenuItem(value:mod.kind,child:Text(mod.title)),
+      ],onChanged:(v)=>setState(()=>filter=v??'all')),
+      const SizedBox(height:8),
+      Wrap(spacing:8,runSpacing:4,children:[
+        FilterChip(label:const Text('Ulubione'),avatar:const Icon(Icons.star_outline,size:18),selected:favoriteOnly,onSelected:(v)=>setState(()=>favoriteOnly=v)),
+        FilterChip(label:const Text('Filtry i sortowanie'),avatar:const Icon(Icons.tune,size:18),selected:expanded,onSelected:(v)=>setState(()=>expanded=v)),
+        if(active)ActionChip(label:const Text('Wyczyść filtry'),onPressed:reset),
+      ]),
+      if(expanded)...[
+        const SizedBox(height:6),
+        DropdownButtonFormField<String>(value:status,isExpanded:true,decoration:const InputDecoration(labelText:'Status'),items:const [
+          DropdownMenuItem(value:'all',child:Text('Dowolny')),DropdownMenuItem(value:'open',child:Text('Niezakończone')),DropdownMenuItem(value:'done',child:Text('Zakończone / opłacone')),
+        ],onChanged:(v)=>setState(()=>status=v??'all')),
+        const SizedBox(height:8),
+        DropdownButtonFormField<DateFilter>(value:dates,isExpanded:true,decoration:const InputDecoration(labelText:'Data'),items:const [
+          DropdownMenuItem(value:DateFilter.any,child:Text('Dowolna')),DropdownMenuItem(value:DateFilter.today,child:Text('Dzisiaj')),DropdownMenuItem(value:DateFilter.nextSeven,child:Text('Najbliższe 7 dni (z dzisiaj)')),DropdownMenuItem(value:DateFilter.noDate,child:Text('Bez daty')),
+        ],onChanged:(v)=>setState(()=>dates=v??DateFilter.any)),
+        const SizedBox(height:8),
+        DropdownButtonFormField<String>(value:sort,isExpanded:true,decoration:const InputDecoration(labelText:'Sortuj'),items:const [
+          DropdownMenuItem(value:'title',child:Text('Nazwa A–Z')),DropdownMenuItem(value:'date',child:Text('Data rosnąco (bez daty na końcu)')),
+        ],onChanged:(v)=>setState(()=>sort=v??'title')),
+      ],
+      const SizedBox(height:16),
+      if(active)Text('Wyniki: ${items.length}',style:Theme.of(c).textTheme.titleMedium),
+      if(!active||items.isEmpty)Padding(padding:const EdgeInsets.all(22),child:Text(active?'Brak pasujących wpisów.':'Wpisz frazę lub wybierz filtr. Polskie znaki nie są wymagane. Wyszukiwanie działa offline.',textAlign:TextAlign.center)),
+      for(final item in items)item.tile,
     ]);
   }
 }
@@ -133,23 +182,18 @@ class ModulePage extends StatefulWidget{
   @override State<ModulePage> createState()=>_ModulePageState();
 }
 class _ModulePageState extends State<ModulePage>{
-  late DateTime month,selected;
+  late DateTime month;
   String get k=>widget.kind;Model get m=>widget.model;
-  @override void initState(){super.initState();final n=DateTime.now();month=DateTime(n.year,n.month);selected=DateTime(n.year,n.month,n.day);}
-  void changeMonth(int delta)=>setState((){month=DateTime(month.year,month.month+delta);selected=month;});
+  @override void initState(){super.initState();final n=DateTime.now();month=DateTime(n.year,n.month);}
+  void changeMonth(int delta)=>setState((){month=DateTime(month.year,month.month+delta);});
   @override Widget build(BuildContext context)=>AnimatedBuilder(animation:m,builder:(c,_) {
-    final special=k=='event'||k=='work_shift';
+    if(k=='event'||k=='work_shift')return CalendarPage(model:m,kind:k);
     final rows=m.items(k);
     final display=k=='budget'?m.active.where((e)=>['budget','payment'].contains(e.kind)&&(e.data['date']??'').toString().startsWith(dayStamp(month).substring(0,7))).toList():rows;
     return Scaffold(appBar:AppBar(title:Text(module(k).title),actions:[IconButton(tooltip:'Ulubiony moduł',icon:Icon(m.favorites.contains(k)?Icons.star_rounded:Icons.star_border,color:m.favorites.contains(k)?Colors.amber:null),onPressed:() async {if(m.favorites.contains(k)){m.favorites.remove(k);}else{m.favorites.add(k);}await m.change('favorites',m.favorites);})]),
-      floatingActionButton:fields.containsKey(k)?FloatingActionButton(onPressed:()=>showEditor(c,m,k,day:special?selected:null),child:const Icon(Icons.add)):null,
+      floatingActionButton:fields.containsKey(k)?FloatingActionButton(onPressed:()=>showEditor(c,m,k,day:null),child:const Icon(Icons.add)):null,
       body:k=='mail'?MailPanel(model:m):k=='ai'?AiPanel(model:m):ListView(padding:const EdgeInsets.fromLTRB(16,6,16,92),children:[
-        if(special||k=='budget')monthBar(c),
-        if(special)...[calendar(c),const SizedBox(height:15),Text(DateFormat('d MMMM, EEEE','pl_PL').format(selected),style:Theme.of(c).textTheme.titleLarge),const SizedBox(height:8),
-          if(k=='work_shift')Text('W tym miesiącu: ${rows.where((e)=>e.data['work_day'].toString().startsWith(dayStamp(month).substring(0,7))).fold<int>(0,(n,e)=>n+(e.data['minutes'] as int? ?? 0))~/60} h pracy'),
-          ...m.active.where((e)=>(k=='work_shift'?e.kind=='work_shift':m.enabled.contains(e.kind))&&(e.data['date']??'').toString().startsWith(dayStamp(selected))).map((e)=>EntryTile(model:m,entry:e)),
-          if(m.active.where((e)=>(k=='work_shift'?e.kind=='work_shift':m.enabled.contains(e.kind))&&(e.data['date']??'').toString().startsWith(dayStamp(selected))).isEmpty)const Padding(padding:EdgeInsets.all(20),child:Text('Brak wpisów w tym dniu.')),
-        ]else...[
+        if(k=='budget')monthBar(c),
           if(k=='budget')...[
             budget(c,display),
             if(m.enabled.contains('scan'))Card(child:ListTile(leading:Icon(module('scan').icon,color:module('scan').color),title:const Text('Skanuj paragon'),subtitle:const Text('Rozpoznaj tekst i zatwierdź wydatek'),trailing:const Icon(Icons.chevron_right),onTap:()=>openScanEditor(c,m,initialType:'Paragon'))),
@@ -163,26 +207,9 @@ class _ModulePageState extends State<ModulePage>{
           if(k=='shopping'&&rows.isNotEmpty)Card(child:Padding(padding:const EdgeInsets.all(16),child:Text('Koszt produktów z ceną: ${m.privacy?'ukryty':money(rows.fold<double>(0,(n,e)=>n+(shoppingCost(e.data)??0)))}'))),
           if(display.isEmpty)const Padding(padding:EdgeInsets.all(24),child:Center(child:Text('Nie ma jeszcze wpisów.'))),
           for(final e in display)EntryTile(model:m,entry:e),
-        ]
       ]));
   });
   Widget monthBar(BuildContext c)=>Row(children:[IconButton(onPressed:()=>changeMonth(-1),icon:const Icon(Icons.chevron_left)),Expanded(child:Text(DateFormat('LLLL yyyy','pl_PL').format(month),textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w700,fontSize:18))),IconButton(onPressed:()=>changeMonth(1),icon:const Icon(Icons.chevron_right))]);
-  Widget calendar(BuildContext c){
-    final length=DateTime(month.year,month.month+1,0).day,offset=month.weekday-1;
-    return Card(child:Padding(padding:const EdgeInsets.all(10),child:Column(children:[
-      Row(children:[for(final name in ['Pon','Wt','Śr','Czw','Pt','Sob','Nd'])Expanded(child:Text(name,textAlign:TextAlign.center,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w600)))]),
-      const SizedBox(height:8),
-      GridView.builder(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),itemCount:((length+offset+6)~/7)*7,gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:7,childAspectRatio:1.05),itemBuilder:(c,i){
-        final n=i-offset+1;if(n<1||n>length)return const SizedBox();
-        final date=DateTime(month.year,month.month,n),chosen=dayStamp(date)==dayStamp(selected);
-        final matches=m.visible.where((e)=>(k!='work_shift'||e.kind=='work_shift')&&(e.data['date']??'').toString().startsWith(dayStamp(date))).toList();
-        return InkWell(borderRadius:BorderRadius.circular(14),onTap:()=>setState(()=>selected=date),onLongPress:()=>showEditor(c,m,k,day:date),child:Container(margin:const EdgeInsets.all(2),decoration:BoxDecoration(color:chosen?Theme.of(c).colorScheme.primary:null,borderRadius:BorderRadius.circular(12)),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
-          Text('$n',style:TextStyle(color:chosen?Theme.of(c).colorScheme.onPrimary:null,fontWeight:chosen?FontWeight.bold:null)),
-          if(matches.isNotEmpty)Row(mainAxisAlignment:MainAxisAlignment.center,children:matches.take(3).map((e)=>Container(margin:const EdgeInsets.all(1),width:5,height:5,decoration:BoxDecoration(color:chosen?Colors.white:module(e.kind).color,shape:BoxShape.circle))).toList()),
-        ])));
-      })
-    ])));
-  }
   Widget budget(BuildContext c,List<Entry> rows){
     double inc=0,exp=0,pending=0,incoming=0;for(final e in rows){final a=(e.data['amount'] as num? ?? 0).toDouble();if(e.data['flow']=='Przychód'){if(done(e)){inc+=a;}else{incoming+=a;}}else{if(done(e)){exp+=a;}else{pending+=a;}}}
     final fraction=inc<=0?0.0:(exp/inc).clamp(0,1).toDouble();

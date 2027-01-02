@@ -1,5 +1,18 @@
 # Personal Assistant Mobile — zmiany
 
+## 0.8.0 (02.01.2027) — natywna
+
+- Kalendarz i grafik: dzień, tydzień, miesiąc, skok do daty, dzisiaj, filtr modułu,
+  wydarzenia wielodniowe i zmiany nocne. Suma czasu pracy według dnia rozpoczęcia.
+- Wyszukiwanie lokalne bez polskich znaków, wszystkie słowa, filtr modułu,
+  ulubionych, statusu i daty, sortowanie wyników. Obejmuje lokalne skany.
+- iOS: jednorazowa konfiguracja źródła GitHub Releases, sprawdzanie wydań,
+  powiadomienie na pulpicie, pobranie IPA przez przeglądarkę i ręczny podpis
+  w AltStore. Osobna opcja przygotowania szkicu wydania w GitHub Actions.
+- Bez zmian protokołu, bazy, Firebase, plików PWA i workflow publikacji PWA.
+- Testy Dart i kompilacja IPA wymagają uruchomienia workflow na GitHubie;
+  plik aktualizacji zawiera kod źródłowy, nie skompilowane IPA.
+
 ## 0.7.0 (01.01.2027)
 
 - Natywne tworzenie, wysyłanie przez SMTP z bezpośrednim TLS i AUTH

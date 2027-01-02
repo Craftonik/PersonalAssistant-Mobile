@@ -71,7 +71,7 @@ class _EditorState extends State<Editor>{
   Future<void> selectDate(Field f) async{
     final c=controllers[f.key]!;
     final initial=DateTime.tryParse(c.text)??DateTime.now();
-    final selected=await showDatePicker(context:context,initialDate:initial,firstDate:DateTime(1900),lastDate:DateTime(2200));
+    final selected=await showDatePicker(context:context,initialDate:initial,firstDate:DateTime(1900),lastDate:DateTime(2200,12,31));
     if(selected==null||!mounted)return;
     if(f.type=='day'||f.type=='optionalDay'){setState(()=>c.text=dayStamp(selected));return;}
     final time=await showTimePicker(context:context,initialTime:TimeOfDay.fromDateTime(initial));
